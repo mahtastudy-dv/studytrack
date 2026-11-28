@@ -16,7 +16,7 @@
         </header>
 
         <section class="card">
-            <h2>Add an Assignment</h2>
+            <h2 id="formHeading">Add an Assignment</h2>
 
             <form id="assignmentForm">
                 <label for="title">Assignment Title</label>
@@ -27,11 +27,26 @@
 
                 <label for="deadline">Deadline</label>
                 <input type="date" id="deadline" required>
+                
+<label for="description">Description</label>
+<textarea id="description" rows="3"></textarea>
+                
 
-                <label for="description">Description</label>
-                <textarea id="description" rows="3"></textarea>
+                
+<label for="status">Status</label>
+<select id="status">
+    <option value="Not Started">Not Started</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Completed">Completed</option>
+</select>
 
-                <button type="submit">Add Assignment</button>
+
+                <button type="submit" id="saveButton">Add Assignment</button>
+                
+<button type="button" id="cancelButton" hidden>
+    Cancel Editing
+</button>
+                
             </form>
         </section>
 

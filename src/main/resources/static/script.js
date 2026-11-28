@@ -1,6 +1,9 @@
 
 const apiUrl = "/api/assignments";
 
+// Keeps track of which assignment is being edited.
+let editingAssignmentId = null;
+
 // Loads assignments from the backend.
 async function loadAssignments() {
     const list = document.getElementById("assignmentList");
@@ -43,7 +46,34 @@ async function loadAssignments() {
             const description = document.createElement("p");
             description.textContent = assignment.description || "";
 
-            card.append(title, course, deadline, status, description);
+            // Edit button.
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.type = "button";
+
+            editButton.addEventListener("click", function() {
+                startEditing(assignment);
+            });
+
+            // Delete button.
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.type = "button";
+
+            deleteButton.addEventListener("click", function() {
+                deleteAssignment(assignment.id);
+            });
+
+            card.append(
+                title,
+                course,
+                deadline,
+                status,
+                description,
+                editButton,
+                deleteButton
+            );
+
             list.appendChild(card);
         });
 
@@ -53,23 +83,58 @@ async function loadAssignments() {
     }
 }
 
-// Sends a new assignment to the backend.
+// Fills the form with the assignment being edited.
+function startEditing(assignment) {
+    editingAssignmentId = assignment.id;
+
+    document.getElementById("title").value = assignment.title;
+    document.getElementById("course").value = assignment.course;
+    document.getElementById("deadline").value = assignment.deadline;
+    document.getElementById("description").value = assignment.description || "";
+    document.getElementById("status").value = assignment.status;
+
+    document.getElementById("formHeading").textContent = "Edit Assignment";
+    document.getElementById("saveButton").textContent = "Save Changes";
+    document.getElementById("cancelButton").hidden = false;
+
+    document.getElementById("assignmentForm").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+// Returns the form to Add Assignment mode.
+function resetForm() {
+    document.getElementById("assignmentForm").reset();
+    editingAssignmentId = null;
+
+    document.getElementById("formHeading").textContent = "Add an Assignment";
+    document.getElementById("saveButton").textContent = "Add Assignment";
+    document.getElementById("cancelButton").hidden = true;
+}
+
+// Adds a new assignment or updates an existing one.
 document.getElementById("assignmentForm").addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const form = event.target;
-
     const assignment = {
-        title: form.querySelector("#title").value,
-        course: form.querySelector("#course").value,
-        deadline: form.querySelector("#deadline").value,
-        description: form.querySelector("#description").value,
-        status: "Not Started"
+        title: document.getElementById("title").value,
+        course: document.getElementById("course").value,
+        deadline: document.getElementById("deadline").value,
+        description: document.getElementById("description").value,
+        status: document.getElementById("status").value
     };
 
+    const isEditing = editingAssignmentId !== null;
+
+    const url = isEditing
+        ? apiUrl + "/" + editingAssignmentId
+        : apiUrl;
+
+    const method = isEditing ? "PUT" : "POST";
+
     try {
-        const response = await fetch(apiUrl, {
-            method: "POST",
+        const response = await fetch(url, {
+            method: method,
             headers: {
                 "Content-Type": "application/json"
             },
@@ -80,16 +145,57 @@ document.getElementById("assignmentForm").addEventListener("submit", async funct
             throw new Error("Could not save assignment.");
         }
 
-        // Clear the form and refresh the assignment list.
-        form.reset();
+        resetForm();
         await loadAssignments();
 
-        alert("Assignment added successfully!");
+        if (isEditing) {
+            alert("Assignment updated successfully!");
+        } else {
+            alert("Assignment added successfully!");
+        }
 
     } catch (error) {
-        alert("Error adding assignment.");
+        alert("Error saving assignment.");
         console.error(error);
     }
+});
+
+// Deletes an assignment after confirmation.
+async function deleteAssignment(id) {
+    const confirmed = confirm(
+        "Are you sure you want to delete this assignment?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await fetch(apiUrl + "/" + id, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not delete assignment.");
+        }
+
+        // Return to Add mode if the deleted assignment was being edited.
+        if (editingAssignmentId === id) {
+            resetForm();
+        }
+
+        await loadAssignments();
+        alert("Assignment deleted successfully!");
+
+    } catch (error) {
+        alert("Error deleting assignment.");
+        console.error(error);
+    }
+}
+
+// Cancels editing without saving changes.
+document.getElementById("cancelButton").addEventListener("click", function() {
+    resetForm();
 });
 
 // Load assignments when the page opens.
