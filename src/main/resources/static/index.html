@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,17 +9,61 @@
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
+
 <body>
     <main class="container">
+
         <header>
             <h1>StudyTrack</h1>
             <p>Keep track of your university assignments.</p>
         </header>
 
+        <!-- Assignment progress overview -->
+        <section class="card">
+            <h2>Assignment Progress</h2>
+
+            <div class="progress-stats">
+
+                <div class="stat-box">
+                    <span>Total Assignments</span>
+                    <strong id="totalCount">0</strong>
+                </div>
+
+                <div class="stat-box">
+                    <span>Completed</span>
+                    <strong id="completedCount">0</strong>
+                </div>
+
+                <div class="stat-box">
+                    <span>In Progress</span>
+                    <strong id="inProgressCount">0</strong>
+                </div>
+
+                <div class="stat-box">
+                    <span>Not Started</span>
+                    <strong id="notStartedCount">0</strong>
+                </div>
+
+            </div>
+
+            <div class="progress-heading">
+                <span>Overall Progress</span>
+                <strong id="progressPercentage">0%</strong>
+            </div>
+
+            <progress id="progressBar" max="100" value="0"
+                aria-label="Overall assignment progress">
+            </progress>
+
+            <p id="progressText">0 of 0 assignments completed</p>
+        </section>
+
+        <!-- Add or edit an assignment -->
         <section class="card">
             <h2 id="formHeading">Add an Assignment</h2>
 
             <form id="assignmentForm">
+
                 <label for="title">Assignment Title</label>
                 <input type="text" id="title" required>
 
@@ -27,34 +72,46 @@
 
                 <label for="deadline">Deadline</label>
                 <input type="date" id="deadline" required>
-                
-<label for="description">Description</label>
-<textarea id="description" rows="3"></textarea>
-                
 
-                
-<label for="status">Status</label>
-<select id="status">
-    <option value="Not Started">Not Started</option>
-    <option value="In Progress">In Progress</option>
-    <option value="Completed">Completed</option>
-</select>
+                <label for="description">Description</label>
+                <textarea id="description" rows="3"></textarea>
 
+                <label for="status">Status</label>
+                <select id="status">
+                    <option value="Not Started">Not Started</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
 
-                <button type="submit" id="saveButton">Add Assignment</button>
-                
-<button type="button" id="cancelButton" hidden>
-    Cancel Editing
-</button>
-                
+                <button type="submit" id="saveButton">
+                    Add Assignment
+                </button>
+
+                <button type="button" id="cancelButton" hidden>
+                    Cancel Editing
+                </button>
+
             </form>
         </section>
 
+        <!-- Assignment list and status filter -->
         <section class="card">
             <h2>My Assignments</h2>
+
+            <label for="statusFilter">Filter by Status</label>
+            <select id="statusFilter">
+                <option value="All">All Assignments</option>
+                <option value="Not Started">Not Started</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </select>
+
             <p id="message">Loading assignments...</p>
             <div id="assignmentList"></div>
+
         </section>
+
     </main>
 </body>
+
 </html>

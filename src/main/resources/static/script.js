@@ -4,6 +4,53 @@ const apiUrl = "/api/assignments";
 // Keeps track of which assignment is being edited.
 let editingAssignmentId = null;
 
+// Calculates and displays overall assignment progress.
+function updateProgress(assignments) {
+    const total = assignments.length;
+
+    const completed = assignments.filter(function(assignment) {
+        return assignment.status === "Completed";
+    }).length;
+
+    const inProgress = assignments.filter(function(assignment) {
+        return assignment.status === "In Progress";
+    }).length;
+
+    const notStarted = assignments.filter(function(assignment) {
+        return assignment.status === "Not Started";
+    }).length;
+
+    // Avoid division by zero when there are no assignments.
+    const percentage = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
+
+    // Update the progress counters.
+    document.getElementById("totalCount").textContent = total;
+    document.getElementById("completedCount").textContent = completed;
+    document.getElementById("inProgressCount").textContent = inProgress;
+    document.getElementById("notStartedCount").textContent = notStarted;
+
+    // Update the progress bar and percentage.
+    document.getElementById("progressPercentage").textContent =
+        percentage + "%";
+
+    document.getElementById("progressBar").value = percentage;
+
+    document.getElementById("progressText").textContent =
+        completed + " of " + total + " assignments completed";
+}
+
+// Checks whether an unfinished assignment is overdue.
+function isOverdue(assignment) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const deadline = new Date(assignment.deadline + "T00:00:00");
+
+    return deadline < today && assignment.status !== "Completed";
+}
+
 // Loads assignments from the backend.
 async function loadAssignments() {
     const list = document.getElementById("assignmentList");
@@ -17,6 +64,25 @@ async function loadAssignments() {
         }
 
         const assignments = await response.json();
+
+        // Update progress using all assignments before filtering.
+        updateProgress(assignments);
+
+        // Sort assignments by deadline, earliest first.
+        assignments.sort(function(a, b) {
+            return a.deadline.localeCompare(b.deadline);
+        });
+
+        // Read the selected filter.
+        const selectedStatus =
+            document.getElementById("statusFilter").value;
+
+        // Keep only assignments that match the selected status.
+        const filteredAssignments = assignments.filter(function(assignment) {
+            return selectedStatus === "All" ||
+                assignment.status === selectedStatus;
+        });
+
         list.replaceChildren();
 
         if (assignments.length === 0) {
@@ -24,10 +90,15 @@ async function loadAssignments() {
             return;
         }
 
+        if (filteredAssignments.length === 0) {
+            message.textContent = "No assignments match this status.";
+            return;
+        }
+
         message.textContent = "";
 
-        // Create a card for each assignment.
-        assignments.forEach(function(assignment) {
+        // Create a card for each matching assignment.
+        filteredAssignments.forEach(function(assignment) {
             const card = document.createElement("div");
             card.className = "assignment";
 
@@ -45,6 +116,19 @@ async function loadAssignments() {
 
             const description = document.createElement("p");
             description.textContent = assignment.description || "";
+
+            card.append(title, course, deadline, status, description);
+
+            // Highlight unfinished assignments past their deadline.
+            if (isOverdue(assignment)) {
+                card.classList.add("overdue");
+
+                const warning = document.createElement("p");
+                warning.className = "overdue-warning";
+                warning.textContent = "⚠ Overdue";
+
+                card.appendChild(warning);
+            }
 
             // Edit button.
             const editButton = document.createElement("button");
@@ -64,21 +148,15 @@ async function loadAssignments() {
                 deleteAssignment(assignment.id);
             });
 
-            card.append(
-                title,
-                course,
-                deadline,
-                status,
-                description,
-                editButton,
-                deleteButton
-            );
+            card.append(editButton, deleteButton);
 
             list.appendChild(card);
         });
 
     } catch (error) {
         message.textContent = "Error loading assignments.";
+        document.getElementById("progressText").textContent =
+            "Unable to refresh assignment progress.";
         console.error(error);
     }
 }
@@ -196,6 +274,11 @@ async function deleteAssignment(id) {
 // Cancels editing without saving changes.
 document.getElementById("cancelButton").addEventListener("click", function() {
     resetForm();
+});
+
+// Reload assignments whenever the selected filter changes.
+document.getElementById("statusFilter").addEventListener("change", function() {
+    loadAssignments();
 });
 
 // Load assignments when the page opens.
