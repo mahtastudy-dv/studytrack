@@ -5,113 +5,212 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StudyTrack - Assignment Planner</title>
+
+    <title>StudyTrack - Your Study Space</title>
+
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 
 <body>
+
     <main class="container">
 
-        <header>
-            <h1>StudyTrack</h1>
-            <p>Keep track of your university assignments.</p>
+        <!-- Website branding -->
+        <nav class="topbar">
+            <div class="brand">
+                <span class="brand-icon">🎓</span>
+                StudyTrack<span class="brand-dot">.</span>
+            </div>
+
+            <span class="topbar-note">
+                ✦ Your personal study space
+            </span>
+        </nav>
+
+        <!-- Welcome banner -->
+        <header class="welcome-banner">
+
+            <div class="welcome-content">
+                <span class="welcome-label">
+                    YOUR PRODUCTIVITY CORNER
+                </span>
+
+                <h1>Let's make today count! ✨</h1>
+
+                <p>
+                    A little progress every day adds up to big results.
+                    Let's stay organized and reach your goals!
+                </p>
+            </div>
+
+            <div class="welcome-art" aria-hidden="true">
+                <span class="sparkle sparkle-one">✦</span>
+                <span class="sparkle sparkle-two">✧</span>
+                <span class="book-art">📚</span>
+                <span class="sparkle sparkle-three">✦</span>
+            </div>
+
         </header>
 
         <!-- Assignment progress overview -->
-        <section class="card">
-            <h2>Assignment Progress</h2>
+        <section class="card progress-card">
+
+            <div class="section-heading">
+                <h2>Your study journey 🌈</h2>
+                <p>Every completed assignment is a little victory.</p>
+            </div>
 
             <div class="progress-stats">
 
-                <div class="stat-box">
-                    <span>Total Assignments</span>
+                <div class="stat-box total-stat">
+                    <span class="stat-icon">📚</span>
                     <strong id="totalCount">0</strong>
+                    <span>Total Assignments</span>
                 </div>
 
-                <div class="stat-box">
-                    <span>Completed</span>
+                <div class="stat-box completed-stat">
+                    <span class="stat-icon">🎉</span>
                     <strong id="completedCount">0</strong>
+                    <span>Completed</span>
                 </div>
 
-                <div class="stat-box">
-                    <span>In Progress</span>
+                <div class="stat-box in-progress-stat">
+                    <span class="stat-icon">✏️</span>
                     <strong id="inProgressCount">0</strong>
+                    <span>In Progress</span>
                 </div>
 
-                <div class="stat-box">
-                    <span>Not Started</span>
+                <div class="stat-box not-started-stat">
+                    <span class="stat-icon">🌱</span>
                     <strong id="notStartedCount">0</strong>
+                    <span>Not Started</span>
                 </div>
 
             </div>
 
-            <div class="progress-heading">
-                <span>Overall Progress</span>
-                <strong id="progressPercentage">0%</strong>
+            <div class="progress-area">
+
+                <div class="progress-heading">
+                    <span id="motivationText">
+                        Your journey starts here! 🚀
+                    </span>
+
+                    <strong id="progressPercentage">0%</strong>
+                </div>
+
+                <progress id="progressBar" max="100" value="0"
+                    aria-label="Overall assignment progress">
+                </progress>
+
+                <p id="progressText">
+                    0 of 0 assignments completed
+                </p>
+
             </div>
 
-            <progress id="progressBar" max="100" value="0"
-                aria-label="Overall assignment progress">
-            </progress>
-
-            <p id="progressText">0 of 0 assignments completed</p>
         </section>
 
-        <!-- Add or edit an assignment -->
-        <section class="card">
-            <h2 id="formHeading">Add an Assignment</h2>
+        <!-- Main two-column layout -->
+        <div class="workspace">
 
-            <form id="assignmentForm">
+            <!-- Add or edit an assignment -->
+            <section class="card form-card">
 
-                <label for="title">Assignment Title</label>
-                <input type="text" id="title" required>
+                <div class="section-heading">
+                    <span class="section-icon purple-icon">✏️</span>
+                    <h2 id="formHeading">Add an Assignment</h2>
+                    <p>Big goals start with small tasks.</p>
+                </div>
 
-                <label for="course">Course</label>
-                <input type="text" id="course" required>
+                <form id="assignmentForm">
 
-                <label for="deadline">Deadline</label>
-                <input type="date" id="deadline" required>
+                    <label for="title">Assignment Title</label>
+                    <input type="text" id="title"
+                        placeholder="e.g. Statistics revision" required>
 
-                <label for="description">Description</label>
-                <textarea id="description" rows="3"></textarea>
+                    <label for="course">Course</label>
+                    <input type="text" id="course"
+                        placeholder="e.g. Computer Science" required>
 
-                <label for="status">Status</label>
-                <select id="status">
-                    <option value="Not Started">Not Started</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Completed">Completed</option>
-                </select>
+                    <label for="deadline">Deadline</label>
+                    <input type="date" id="deadline" required>
 
-                <button type="submit" id="saveButton">
-                    Add Assignment
-                </button>
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="4"
+                        placeholder="What do you need to do?"></textarea>
 
-                <button type="button" id="cancelButton" hidden>
-                    Cancel Editing
-                </button>
+                    <label for="status">Status</label>
 
-            </form>
-        </section>
+                    <select id="status">
+                        <option value="Not Started">Not Started</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
 
-        <!-- Assignment list and status filter -->
-        <section class="card">
-            <h2>My Assignments</h2>
+                    <div class="form-actions">
 
-            <label for="statusFilter">Filter by Status</label>
-            <select id="statusFilter">
-                <option value="All">All Assignments</option>
-                <option value="Not Started">Not Started</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-            </select>
+                        <button type="submit" id="saveButton">
+                            + Add Assignment
+                        </button>
 
-            <p id="message">Loading assignments...</p>
-            <div id="assignmentList"></div>
+                        <button type="button" id="cancelButton" hidden>
+                            Cancel Editing
+                        </button>
 
-        </section>
+                    </div>
+
+                </form>
+
+                <div class="study-tip">
+                    <span>💡</span>
+                    <div>
+                        <strong>Little study tip</strong>
+                        <p>Break big assignments into smaller,
+                            manageable tasks.</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Assignment list and status filter -->
+            <section class="card assignments-card">
+
+                <div class="section-heading">
+                    <span class="section-icon peach-icon">📋</span>
+                    <h2>My Assignments</h2>
+                    <p>One task at a time. You've got this!</p>
+                </div>
+
+                <div class="filter-area">
+
+                    <label for="statusFilter">Filter by Status</label>
+
+                    <select id="statusFilter">
+                        <option value="All">All Assignments</option>
+                        <option value="Not Started">Not Started</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+
+                </div>
+
+                <p id="message" role="status">Loading assignments...</p>
+
+                <div id="assignmentList"></div>
+
+            </section>
+
+        </div>
+
+        <!-- Website footer -->
+        <footer>
+            <p>StudyTrack ✦ Made for student life.</p>
+            <p>Progress, not perfection. 💜</p>
+        </footer>
 
     </main>
+
 </body>
 
 </html>
